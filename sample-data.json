@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 2,
+  "cycleLabel": "2026–2027",
+  "teams": [
+    { "id": "t1", "name": "Alpha Cloud" },
+    { "id": "t2", "name": "Beta Platform" },
+    { "id": "t3", "name": "Gamma SRE" },
+    { "id": "t4", "name": "Delta Core" },
+    { "id": "t5", "name": "Omega Infra" }
+  ],
+  "users": [
+    { "id": "h1", "name": "Sanjay Gupta", "role": "hr", "teamId": null, "approverId": null },
+
+    { "id": "m1", "name": "Priya Nair", "role": "manager", "teamId": "t1", "approverId": "h1" },
+    { "id": "e1", "name": "Neha Kapoor", "role": "employee", "teamId": "t1", "approverId": "m1" },
+    { "id": "e2", "name": "Rahul Menon", "role": "employee", "teamId": "t1", "approverId": "m1" },
+    { "id": "e3", "name": "Ananya Iyer", "role": "employee", "teamId": "t1", "approverId": "m1" },
+    { "id": "e4", "name": "Vikram Rao", "role": "employee", "teamId": "t1", "approverId": "m1" },
+
+    { "id": "m2", "name": "Arjun Mehta", "role": "manager", "teamId": "t2", "approverId": "h1" },
+    { "id": "e5", "name": "Sneha Kulkarni", "role": "employee", "teamId": "t2", "approverId": "m2" },
+    { "id": "e6", "name": "Karthik Nair", "role": "employee", "teamId": "t2", "approverId": "m2" },
+    { "id": "e7", "name": "Pooja Verma", "role": "employee", "teamId": "t2", "approverId": "m2" },
+    { "id": "e8", "name": "Rohan Das", "role": "employee", "teamId": "t2", "approverId": "m2" },
+
+    { "id": "m3", "name": "Meera Krishnan", "role": "manager", "teamId": "t3", "approverId": "h1" },
+    { "id": "e9", "name": "Siddharth Joshi", "role": "employee", "teamId": "t3", "approverId": "m3" },
+    { "id": "e10", "name": "Divya Sharma", "role": "employee", "teamId": "t3", "approverId": "m3" },
+    { "id": "e11", "name": "Nikhil Pillai", "role": "employee", "teamId": "t3", "approverId": "m3" },
+    { "id": "e12", "name": "Aditi Sen", "role": "employee", "teamId": "t3", "approverId": "m3" },
+
+    { "id": "m4", "name": "Kabir Malhotra", "role": "manager", "teamId": "t4", "approverId": "h1" },
+    { "id": "e13", "name": "Riya Chatterjee", "role": "employee", "teamId": "t4", "approverId": "m4" },
+    { "id": "e14", "name": "Harshvardhan Roy", "role": "employee", "teamId": "t4", "approverId": "m4" },
+    { "id": "e15", "name": "Nandini Hegde", "role": "employee", "teamId": "t4", "approverId": "m4" },
+    { "id": "e16", "name": "Varun Bhat", "role": "employee", "teamId": "t4", "approverId": "m4" },
+
+    { "id": "m5", "name": "Tara Deshmukh", "role": "manager", "teamId": "t5", "approverId": "h1" },
+    { "id": "e17", "name": "Aarav Kulkarni", "role": "employee", "teamId": "t5", "approverId": "m5" },
+    { "id": "e18", "name": "Ishita Bose", "role": "employee", "teamId": "t5", "approverId": "m5" },
+    { "id": "e19", "name": "Manish Tiwari", "role": "employee", "teamId": "t5", "approverId": "m5" },
+    { "id": "e20", "name": "Shruti Menon", "role": "employee", "teamId": "t5", "approverId": "m5" }
+  ],
+  "requests": [
+    {
+      "id": "r1",
+      "employeeId": "e1",
+      "approverId": "m1",
+      "type": "annual",
+      "startDate": "2026-11-10",
+      "endDate": "2026-11-12",
+      "days": 3,
+      "reason": "Family event",
+      "status": "approved",
+      "decidedAt": "2026-10-20T10:00:00+05:30",
+      "decisionComment": null,
+      "createdAt": "2026-10-18T09:00:00+05:30"
+    },
+    {
+      "id": "r2",
+      "employeeId": "e1",
+      "approverId": "m1",
+      "type": "sick",
+      "startDate": "2026-11-24",
+      "endDate": "2026-11-24",
+      "days": 1,
+      "reason": "Medical appointment",
+      "status": "pending",
+      "decidedAt": null,
+      "decisionComment": null,
+      "createdAt": "2026-11-15T11:30:00+05:30"
+    },
+    {
+      "id": "r3",
+      "employeeId": "e2",
+      "approverId": "m1",
+      "type": "annual",
+      "startDate": "2026-11-18",
+      "endDate": "2026-11-20",
+      "days": 3,
+      "reason": "Personal travel",
+      "status": "approved",
+      "decidedAt": "2026-11-02T14:15:00+05:30",
+      "decisionComment": "Approved",
+      "createdAt": "2026-11-01T10:00:00+05:30"
+    },
+    {
+      "id": "r4",
+      "employeeId": "m1",
+      "approverId": "h1",
+      "type": "casual",
+      "startDate": "2026-11-23",
+      "endDate": "2026-11-24",
+      "days": 2,
+      "reason": "Personal work",
+      "status": "pending",
+      "decidedAt": null,
+      "decisionComment": null,
+      "createdAt": "2026-11-10T08:45:00+05:30"
+    },
+    {
+      "id": "r5",
+      "employeeId": "e5",
+      "approverId": "m2",
+      "type": "casual",
+      "startDate": "2026-11-25",
+      "endDate": "2026-11-26",
+      "days": 2,
+      "reason": "Home shifting",
+      "status": "approved",
+      "decidedAt": "2026-11-12T16:00:00+05:30",
+      "decisionComment": null,
+      "createdAt": "2026-11-11T09:20:00+05:30"
+    },
+    {
+      "id": "r6",
+      "employeeId": "m2",
+      "approverId": "h1",
+      "type": "annual",
+      "startDate": "2026-11-27",
+      "endDate": "2026-11-27",
+      "days": 1,
+      "reason": "Family function",
+      "status": "approved",
+      "decidedAt": "2026-11-14T12:00:00+05:30",
+      "decisionComment": "Covered by team lead",
+      "createdAt": "2026-11-13T10:10:00+05:30"
+    },
+    {
+      "id": "r7",
+      "employeeId": "e9",
+      "approverId": "m3",
+      "type": "sick",
+      "startDate": "2026-11-19",
+      "endDate": "2026-11-20",
+      "days": 2,
+      "reason": "Dental procedure",
+      "status": "approved",
+      "decidedAt": "2026-11-18T17:00:00+05:30",
+      "decisionComment": null,
+      "createdAt": "2026-11-18T15:00:00+05:30"
+    },
+    {
+      "id": "r8",
+      "employeeId": "e13",
+      "approverId": "m4",
+      "type": "annual",
+      "startDate": "2026-12-21",
+      "endDate": "2026-12-23",
+      "days": 3,
+      "reason": "Year-end vacation",
+      "status": "approved",
+      "decidedAt": "2026-11-05T11:00:00+05:30",
+      "decisionComment": null,
+      "createdAt": "2026-11-04T09:00:00+05:30"
+    },
+    {
+      "id": "r9",
+      "employeeId": "e17",
+      "approverId": "m5",
+      "type": "casual",
+      "startDate": "2026-11-28",
+      "endDate": "2026-11-30",
+      "days": 1,
+      "reason": "Bank errand",
+      "status": "pending",
+      "decidedAt": null,
+      "decisionComment": null,
+      "createdAt": "2026-11-19T13:45:00+05:30"
+    }
+  ],
+  "holidays": [
+    { "date": "2026-11-12", "title": "Office Closed — Regional Holiday", "type": "holiday" },
+    { "date": "2026-11-25", "title": "Office Closed — Public Holiday", "type": "holiday" }
+  ],
+  "celebrations": [
+    { "date": "2026-11-06", "title": "Team Milestone Celebration", "type": "celebration" },
+    { "date": "2026-11-19", "title": "Annual Culture Day", "type": "celebration" }
+  ],
+  "events": [
+    { "date": "2026-11-09", "title": "Sprint Kickoff & Planning", "type": "event" },
+    { "date": "2026-11-18", "title": "Architecture Sync & Demo", "type": "event" },
+    { "date": "2026-11-27", "title": "Monthly Retro & Townhall", "type": "event" }
+  ],
+  "quotes": [
+    {
+      "id": "q1",
+      "text": "Balanced teams build resilient systems—taking time to recharge keeps both focus and craft sharp.",
+      "author": "Console Principle",
+      "tag": "Sustainability"
+    },
+    {
+      "id": "q2",
+      "text": "Clarity in schedules creates calm in execution; plan ahead so everyone can step away without friction.",
+      "author": "Operations Note",
+      "tag": "Clarity"
+    },
+    {
+      "id": "q3",
+      "text": "Almost everything will work again if you unplug it for a few minutes, including you.",
+      "author": "Anne Lamott",
+      "tag": "Recovery"
+    },
+    {
+      "id": "q4",
+      "text": "Good leadership respects boundaries—approving timely rest strengthens long-term ownership.",
+      "author": "Team Charter",
+      "tag": "Leadership"
+    },
+    {
+      "id": "q5",
+      "text": "Take care of yourself; you are the primary instrument with which you do your work.",
+      "author": "Maya Angelou",
+      "tag": "Wellbeing"
+    },
+    {
+      "id": "q6",
+      "text": "Steady pacing beats last-minute sprints; intentional breaks protect creative problem-solving.",
+      "author": "Engineering Habit",
+      "tag": "Focus"
+    },
+    {
+      "id": "q7",
+      "text": "Shared visibility builds mutual trust—knowing who is away helps every teammate support one another.",
+      "author": "Collaboration Guide",
+      "tag": "Trust"
+    }
+  ]
+}
