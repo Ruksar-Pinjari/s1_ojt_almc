@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Angular Leave Management Console — Calendar & Leave Distribution</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  />
+
+  <!-- Editorial + Clean UI Font Families -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Shared Project Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="calendar-page">
+  <!-- Main Page Content Wrapper (Blurs when Expanded Calendar Modal Opens) -->
+  <div id="calendarPageWrapper" class="calendar-blur-target">
+    <header class="console-topbar py-3">
+
+      <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <span class="team-heading-label" id="calendarTeamLabel">Team Schedule & Insights<span>
+          </div>
+          <h1 class="h3 mb-0 font-display fw-semibold">Team Calendar & Leave Distribution</h1>
+        </div>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            
+          <a href="index.html" id="calendarHomeBtn" class="btn btn-dashboard">
+            Home
+          </a>
+          <button
+            type="button"
+            id="resetDemoBtn"
+            class="btn btn-dashboard"
+            aria-label="Reset demo data and return to home page"
+          >
+            Reset Demo
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container py-4 py-md-5">
+      <!-- FIRST HORIZONTAL HALF: Current Month Equal-Space Calendar -->
+      <section aria-labelledby="currentMonthCalendarHeading" class="mb-5">
+        <div class="soothing-panel p-4 p-md-5 calendar-section-panel">
+          <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+              <div class="section-eyebrow mb-1" style="color: var(--accent-warm);">Monthly Schedule</div>
+              <h2 id="currentMonthCalendarHeading" class="h3 mb-1 font-display">
+                Current Month Calendar
+              </h2>
+
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="calendar-month-pill" id="currentMonthLabel">November 2026</span>
+              <button type="button" class="btn btn-soothing-action btn-sm" id="openExpandedCalendarInlineBtn">
+                Inspect Leave Reasons
+              </button>
+            </div>
+          </div>
+
+          <!-- Legend for Office Holidays & Celebrations -->
+          <div class="d-flex flex-wrap gap-3 mb-4 small" aria-label="Calendar legend">
+            <span class="legend-chip legend-holiday">
+              <span class="legend-swatch"></span>
+              Office Closed (Holiday)
+            </span>
+            <span class="legend-chip legend-celebration">
+              <span class="legend-swatch"></span>
+              Celebration Day
+            </span>
+            <span class="legend-chip legend-leave">
+              <span class="legend-swatch"></span>
+              Colleague Leave
+            </span>
+          </div>
+
+          <!-- Clickable Equal-Space Monthly Calendar Grid -->
+          <div
+            class="calendar-interactive-surface"
+            id="compactCalendarTrigger"
+            role="button"
+            tabindex="0"
+            aria-label="Open expanded calendar view with leave reasons"
+          >
+            <div class="calendar-weekdays-row" aria-hidden="true">
+              <div>Mon</div>
+              <div>Tue</div>
+              <div>Wed</div>
+              <div>Thu</div>
+              <div>Fri</div>
+              <div>Sat</div>
+              <div>Sun</div>
+            </div>
+            <div class="equal-calendar-grid" id="compactCalendarGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECOND VERTICAL HALF: 3-Month Colleague Leave Pie Chart -->
+      <section aria-labelledby="threeMonthPieHeading">
+        <div class="soothing-panel p-4 p-md-5 pie-section-panel">
+          <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+              <div class="section-eyebrow mb-1" style="color: var(--accent-plum-soft);">3-Month Leave Breakdown</div>
+              <h2 id="threeMonthPieHeading" class="h3 mb-1 font-display">
+                Colleagues on Leave (3-Month View)
+              </h2>
+
+            </div>
+
+            <div class="month-switcher-group" role="group" aria-label="Select month for pie chart" id="threeMonthTabs"></div>
+          </div>
+
+          <div class="row g-4 align-items-center">
+            <div class="col-12 col-lg-6 d-flex flex-column align-items-center justify-content-center">
+              <div class="pie-chart-stage">
+                <svg
+                  id="leavePieSvg"
+                  viewBox="0 0 280 280"
+                  class="leave-pie-svg"
+                  role="img"
+                  aria-label="Pie chart of colleagues on leave for the selected month"
+                ></svg>
+                <div class="pie-center-readout" id="pieCenterReadout">
+                  <div class="pie-center-value" id="pieCenterValue">0</div>
+                  <div class="pie-center-label" id="pieCenterLabel">Leave Days</div>
+                </div>
+              </div>
+              <div class="pie-detail-banner mt-3 text-center small" id="pieSelectedSliceInfo">
+                Hover or click a slice to inspect colleague leave details.
+              </div>
+            </div>
+
+            <div class="col-12 col-lg-6">
+              <div class="pie-summary-box p-3 p-md-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <span class="fw-semibold" id="pieActiveMonthTitle">Month Breakdown</span>
+                  <span class="badge-soft-sage" id="pieColleagueCount">0 Colleagues</span>
+                </div>
+                <ul class="pie-legend-list list-unstyled mb-0" id="pieColleagueLegend"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ELEVATED CENTRAL EXPANDED CALENDAR MODAL WITH BLURRED BACKDROP -->
+  <div
+    class="leave-modal-backdrop"
+    id="expandedCalendarBackdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="expandedCalendarModalTitle"
+    hidden
+  >
+    <div class="expanded-calendar-modal soothing-panel p-4 p-md-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4 pb-3 border-bottom" style="border-color: var(--border-subtle) !important;">
+        <div>
+          <div class="section-eyebrow mb-1" style="color: var(--accent-sky-soft);">Expanded Date View</div>
+          <h2 id="expandedCalendarModalTitle" class="h4 mb-1 font-display" id="expandedMonthHeading">
+            Monthly Leave & Event Calendar
+          </h2>
+        </div>
+        <button
+          type="button"
+          class="btn-close-modal"
+          id="closeExpandedCalendarBtn"
+          aria-label="Close expanded calendar"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="d-flex flex-wrap gap-3 mb-3 small">
+        <span class="legend-chip legend-holiday">
+          <span class="legend-swatch"></span>
+          Office Closed (Holiday)
+        </span>
+        <span class="legend-chip legend-celebration">
+          <span class="legend-swatch"></span>
+          Celebration Day
+        </span>
+        <span class="legend-chip legend-leave">
+          <span class="legend-swatch"></span>
+          Leave Reason Shown
+        </span>
+      </div>
+
+      <div class="expanded-calendar-scroll">
+        <div class="calendar-weekdays-row mb-2" aria-hidden="true">
+          <div>Mon</div>
+          <div>Tue</div>
+          <div>Wed</div>
+          <div>Thu</div>
+          <div>Fri</div>
+          <div>Sat</div>
+          <div>Sun</div>
+        </div>
+        <div class="expanded-equal-grid" id="expandedCalendarGrid"></div>
+      </div>
+    </div>
+  </div>
+  <a
+    href="dashboard.html"
+    class="edge-nav-arrow edge-nav-left"
+    aria-label="Go to Dashboard (Page 2)"
+    title="Dashboard"
+  >
+    <span class="edge-arrow-glyph" aria-hidden="true">‹</span>
+    <span class="edge-arrow-label">Dashboard</span>
+  </a>
+  <!-- HR ONLY: Add Central Holiday or Event -->
+      <section aria-labelledby="hrCalendarControlHeading" id="hrCalendarEventSection" class="mb-4" hidden>
+        <div class="soothing-panel p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <div class="section-eyebrow mb-1" style="color: var(--accent-warm);">HR Governance</div>
+              <h2 id="hrCalendarControlHeading" class="h5 mb-0 font-display">
+                Add Central Holiday or Event
+              </h2>
+            </div>
+            <span class="badge-soft-sage">HR Access Only</span>
+          </div>
+
+          <form id="hrAddCalendarItemForm" class="row g-3 align-items-end" novalidate>
+            <div class="col-12 col-md-3">
+              <label for="hrCalItemType" class="form-label small fw-semibold">Category</label>
+              <select id="hrCalItemType" class="form-select soothing-select" required>
+                <option value="holiday">Central Holiday (Office Closed)</option>
+                <option value="event">Central Event</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label for="hrCalItemDate" class="form-label small fw-semibold">Date</label>
+              <input type="date" id="hrCalItemDate" class="form-control soothing-input" required />
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="hrCalItemTitle" class="form-label small fw-semibold">Title</label>
+              <input
+                type="text"
+                id="hrCalItemTitle"
+                class="form-control soothing-input"
+                placeholder="e.g. Founders Day / All-Hands Townhall"
+                maxlength="60"
+                required
+              />
+            </div>
+
+            <div class="col-12 col-md-2 d-grid">
+              <button type="submit" id="hrAddCalItemBtn" class="btn btn-dashboard">
+                Add to Calendar
+              </button>
+            </div>
+          </form>
+
+          <div id="hrCalFeedbackMsg" class="small mt-2" style="color: #f3c4a8;" hidden></div>
+        </div>
+      </section>
+
+  <script>
+    (function () {
+      const now = new Date();
+      const year = now.getFullYear();
+      const monthIndex = now.getMonth();
+
+      const monthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function toIsoDate(y, mZeroIndexed, d) {
+        return `${y}-${pad2(mZeroIndexed + 1)}-${pad2(d)}`;
+      }
+
+      // Sample holidays & celebrations for the active month (plus dynamic fallback if month has none)
+      const baseHolidays = {
+        [`${year}-${pad2(monthIndex + 1)}-12`]: "Office Holiday (Closed)",
+        [`${year}-${pad2(monthIndex + 1)}-25`]: "Public Holiday (Office Closed)"
+      };
+
+      const baseCelebrations = {
+        [`${year}-${pad2(monthIndex + 1)}-06`]: "Team Milestone Celebration",
+        [`${year}-${pad2(monthIndex + 1)}-19`]: "Annual Culture Day"
+      };
+
+      // Leave entries mapped by ISO date string (YYYY-MM-DD) with colleague & reason
+      const leavesByDate = {
+        [`${year}-${pad2(monthIndex + 1)}-03`]: [
+          { member: "Riya Sharma", reason: "Family wedding travel" }
+        ],
+        [`${year}-${pad2(monthIndex + 1)}-04`]: [
+          { member: "Riya Sharma", reason: "Family wedding travel" },
+          { member: "Arjun Nair", reason: "Dental checkup" }
+        ],
+        [`${year}-${pad2(monthIndex + 1)}-10`]: [
+          { member: "Meera Krishnan", reason: "Personal wellness day" }
+        ],
+        [`${year}-${pad2(monthIndex + 1)}-16`]: [
+          { member: "Kabir Verma", reason: "Home relocation tasks" }
+        ],
+        [`${year}-${pad2(monthIndex + 1)}-17`]: [
+          { member: "Kabir Verma", reason: "Home relocation tasks" },
+          { member: "Ananya Rao", reason: "Attending sister's graduation" }
+        ],
+        [`${year}-${pad2(monthIndex + 1)}-23`]: [
+          { member: "Arjun Nair", reason: "Short trip out of town" }
+        ]
+      };
+
+      // 3-month dataset for the pie chart (previous month, current month, next month)
+      const threeMonthSlices = [-1, 0, 1].map((offset, idx) => {
+        const refDate = new Date(year, monthIndex + offset, 1);
+        const label = `${monthNames[refDate.getMonth()]} ${refDate.getFullYear()}`;
+        const presets = [
+          [
+            { name: "Riya Sharma", days: 3, reason: "Annual rest" },
+            { name: "Kabir Verma", days: 2, reason: "Medical leave" },
+            { name: "Meera Krishnan", days: 2, reason: "Casual errands" }
+          ],
+          [
+            { name: "Riya Sharma", days: 2, reason: "Family wedding travel" },
+            { name: "Arjun Nair", days: 2, reason: "Dental & short trip" },
+            { name: "Kabir Verma", days: 2, reason: "Home relocation" },
+            { name: "Meera Krishnan", days: 1, reason: "Personal wellness" },
+            { name: "Ananya Rao", days: 1, reason: "Family event" }
+          ],
+          [
+            { name: "Ananya Rao", days: 3, reason: "Year-end vacation" },
+            { name: "Arjun Nair", days: 2, reason: "Personal leave" },
+            { name: "Riya Sharma", days: 1, reason: "Appointment" }
+          ]
+        ];
+        return {
+          key: `m-${idx}`,
+          label,
+          shortLabel: monthNames[refDate.getMonth()].slice(0, 3),
+          isCurrent: offset === 0,
+          colleagues: presets[idx]
+        };
+      });
+
+      const slicePalette = [
+        "#d9a773", // Warm amber
+        "#7fb39e", // Sage green
+        "#b39ddb", // Soft dusk plum
+        "#82b1c9", // Muted sky-slate
+        "#cf8a63"  // Warm copper
+      ];
+
+      const compactGrid = document.getElementById("compactCalendarGrid");
+      const expandedGrid = document.getElementById("expandedCalendarGrid");
+      const monthLabelEl = document.getElementById("currentMonthLabel");
+      const expandedHeadingEl = document.getElementById("expandedCalendarModalTitle");
+      const backdrop = document.getElementById("expandedCalendarBackdrop");
+      const expandTopBtn = document.getElementById("expandCalendarBtn");
+      const expandInlineBtn = document.getElementById("openExpandedCalendarInlineBtn");
+      const compactTrigger = document.getElementById("compactCalendarTrigger");
+      const closeModalBtn = document.getElementById("closeExpandedCalendarBtn");
+
+      if (monthLabelEl) {
+        monthLabelEl.textContent = `${monthNames[monthIndex]} ${year}`;
+      }
+      if (expandedHeadingEl) {
+        expandedHeadingEl.textContent = `${monthNames[monthIndex]} ${year} — Leave Reasons & Schedule`;
+      }
+
+      const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+      // Monday = 0 ... Sunday = 6
+      const firstDayMondayOffset = (new Date(year, monthIndex, 1).getDay() + 6) % 7;
+
+      function buildCalendarCells(targetGrid, includeLeaveReasons) {
+        if (!targetGrid) return;
+        targetGrid.innerHTML = "";
+
+        for (let i = 0; i < firstDayMondayOffset; i += 1) {
+          const emptyCell = document.createElement("div");
+          emptyCell.className = "cal-day-cell cal-day-empty";
+          emptyCell.setAttribute("aria-hidden", "true");
+          targetGrid.appendChild(emptyCell);
+        }
+
+        for (let day = 1; day <= daysInMonth; day += 1) {
+          const iso = toIsoDate(year, monthIndex, day);
+          const holidayName = baseHolidays[iso];
+          const celebrationName = baseCelebrations[iso];
+          const dayLeaves = leavesByDate[iso] || [];
+
+          const cell = document.createElement("div");
+          cell.className = "cal-day-cell";
+
+          if (holidayName) {
+            cell.classList.add("cal-day-holiday");
+          } else if (celebrationName) {
+            cell.classList.add("cal-day-celebration");
+          } else if (dayLeaves.length > 0) {
+            cell.classList.add("cal-day-has-leave");
+          }
+
+          const topRow = document.createElement("div");
+          topRow.className = "cal-day-top";
+
+          const numSpan = document.createElement("span");
+          numSpan.className = "cal-day-number";
+          numSpan.textContent = String(day);
+          topRow.appendChild(numSpan);
+
+          if (holidayName) {
+            const tag = document.createElement("span");
+            tag.className = "cal-mini-tag cal-tag-holiday";
+            tag.textContent = "Closed";
+            topRow.appendChild(tag);
+          } else if (celebrationName) {
+            const tag = document.createElement("span");
+            tag.className = "cal-mini-tag cal-tag-celebration";
+            tag.textContent = "Event";
+            topRow.appendChild(tag);
+          }
+
+          cell.appendChild(topRow);
+
+          if (includeLeaveReasons) {
+            const bodyBox = document.createElement("div");
+            bodyBox.className = "cal-expanded-reasons";
+
+            if (holidayName) {
+              const hLine = document.createElement("div");
+              hLine.className = "cal-note-holiday";
+              hLine.textContent = holidayName;
+              bodyBox.appendChild(hLine);
+            }
+
+            if (celebrationName) {
+              const cLine = document.createElement("div");
+              cLine.className = "cal-note-celebration";
+              cLine.textContent = celebrationName;
+              bodyBox.appendChild(cLine);
+            }
+
+            dayLeaves.forEach((item) => {
+              const lLine = document.createElement("div");
+              lLine.className = "cal-reason-chip";
+              lLine.textContent = `${item.member}: ${item.reason}`;
+              bodyBox.appendChild(lLine);
+            });
+
+            cell.appendChild(bodyBox);
+          } else {
+            const compactNote = document.createElement("div");
+            compactNote.className = "cal-compact-sub";
+            if (holidayName) {
+              compactNote.textContent = "Office Closed";
+            } else if (celebrationName) {
+              compactNote.textContent = "Celebration";
+            } else if (dayLeaves.length > 0) {
+              compactNote.textContent = `${dayLeaves.length} on leave`;
+            }
+            cell.appendChild(compactNote);
+          }
+
+          targetGrid.appendChild(cell);
+        }
+      }
+
+      buildCalendarCells(compactGrid, false);
+      buildCalendarCells(expandedGrid, true);
+
+      function openExpandedModal() {
+        if (!backdrop) return;
+        backdrop.hidden = false;
+        document.body.classList.add("calendar-modal-open");
+        expandTopBtn?.setAttribute("aria-expanded", "true");
+        closeModalBtn?.focus();
+      }
+
+      function closeExpandedModal() {
+        if (!backdrop) return;
+        backdrop.hidden = true;
+        document.body.classList.remove("calendar-modal-open");
+        expandTopBtn?.setAttribute("aria-expanded", "false");
+        expandTopBtn?.focus();
+      }
+
+      expandTopBtn?.addEventListener("click", openExpandedModal);
+      expandInlineBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openExpandedModal();
+      });
+      compactTrigger?.addEventListener("click", openExpandedModal);
+      compactTrigger?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openExpandedModal();
+        }
+      });
+      closeModalBtn?.addEventListener("click", closeExpandedModal);
+      backdrop?.addEventListener("click", (e) => {
+        if (e.target === backdrop) closeExpandedModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && backdrop && !backdrop.hidden) {
+          closeExpandedModal();
+        }
+      });
+
+      // 3-Month Colleague Leave Pie Chart Renderer
+      const tabsContainer = document.getElementById("threeMonthTabs");
+      const pieSvg = document.getElementById("leavePieSvg");
+      const pieCenterValue = document.getElementById("pieCenterValue");
+      const pieCenterLabel = document.getElementById("pieCenterLabel");
+      const pieSelectedSliceInfo = document.getElementById("pieSelectedSliceInfo");
+      const pieActiveMonthTitle = document.getElementById("pieActiveMonthTitle");
+      const pieColleagueCount = document.getElementById("pieColleagueCount");
+      const pieLegend = document.getElementById("pieColleagueLegend");
+
+      let activeMonthIdx = 1; // Default to current month inside the 3-month window
+
+      function polarToCartesian(cx, cy, r, angleInDegrees) {
+        const angleInRadians = ((angleInDegrees - 90) * Math.PI) / 180.0;
+        return {
+          x: cx + r * Math.cos(angleInRadians),
+          y: cy + r * Math.sin(angleInRadians)
+        };
+      }
+
+      function describeArc(cx, cy, r, startAngle, endAngle) {
+        const start = polarToCartesian(cx, cy, r, endAngle);
+        const end = polarToCartesian(cx, cy, r, startAngle);
+        const largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
+        return [
+          "M", cx, cy,
+          "L", start.x.toFixed(2), start.y.toFixed(2),
+          "A", r, r, 0, largeArcFlag, 0, end.x.toFixed(2), end.y.toFixed(2),
+          "Z"
+        ].join(" ");
+      }
+
+      function renderMonthTabs() {
+        if (!tabsContainer) return;
+        tabsContainer.innerHTML = "";
+        threeMonthSlices.forEach((mObj, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `month-tab-btn ${idx === activeMonthIdx ? "is-active" : ""}`;
+          btn.textContent = mObj.isCurrent ? `${mObj.shortLabel} (Current)` : mObj.shortLabel;
+          btn.setAttribute("aria-pressed", String(idx === activeMonthIdx));
+          btn.addEventListener("click", () => {
+            activeMonthIdx = idx;
+            renderMonthTabs();
+            renderPieForMonth(threeMonthSlices[activeMonthIdx]);
+          });
+          tabsContainer.appendChild(btn);
+        });
+      }
+
+      function renderPieForMonth(monthData) {
+        if (!pieSvg || !monthData) return;
+        const totalDays = monthData.colleagues.reduce((sum, c) => sum + c.days, 0);
+
+        if (pieActiveMonthTitle) {
+          pieActiveMonthTitle.textContent = `${monthData.label} Leave Breakdown`;
+        }
+        if (pieColleagueCount) {
+          pieColleagueCount.textContent = `${monthData.colleagues.length} Colleagues`;
+        }
+        if (pieCenterValue) {
+          pieCenterValue.textContent = String(totalDays);
+        }
+        if (pieCenterLabel) {
+          pieCenterLabel.textContent = "Total Leave Days";
+        }
+        if (pieSelectedSliceInfo) {
+          pieSelectedSliceInfo.textContent = `Showing colleagues on leave in ${monthData.label}. Hover or click a slice for details.`;
+        }
+
+        pieSvg.innerHTML = "";
+        if (pieLegend) pieLegend.innerHTML = "";
+
+        const cx = 140;
+        const cy = 140;
+        const radius = 116;
+        let currentAngle = 0;
+
+        monthData.colleagues.forEach((person, idx) => {
+          const color = slicePalette[idx % slicePalette.length];
+          const sliceAngle = totalDays > 0 ? (person.days / totalDays) * 360 : 0;
+          const nextAngle = currentAngle + sliceAngle;
+          const pct = totalDays > 0 ? Math.round((person.days / totalDays) * 100) : 0;
+
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", describeArc(cx, cy, radius, currentAngle, nextAngle));
+          path.setAttribute("fill", color);
+          path.setAttribute("stroke", "#14171a");
+          path.setAttribute("stroke-width", "2.5");
+          path.classList.add("pie-slice-path");
+
+          const inspectPerson = () => {
+            if (pieSelectedSliceInfo) {
+              pieSelectedSliceInfo.textContent = `${person.name} — ${person.days} day(s) (${pct}%) · ${person.reason}`;
+            }
+          };
+
+          path.addEventListener("mouseenter", inspectPerson);
+          path.addEventListener("click", inspectPerson);
+          pieSvg.appendChild(path);
+
+          if (pieLegend) {
+            const li = document.createElement("li");
+            li.className = "pie-legend-item";
+            li.innerHTML = `
+              <div class="d-flex align-items-center gap-2">
+                <span class="pie-color-dot" style="background-color: ${color};"></span>
+                <div>
+                  <div class="fw-semibold small">${person.name}</div>
+                  <div class="text-secondary" style="font-size: 0.78rem;">${person.reason}</div>
+                </div>
+              </div>
+              <span class="pie-days-pill">${person.days}d · ${pct}%</span>
+            `;
+            li.addEventListener("mouseenter", inspectPerson);
+            li.addEventListener("click", inspectPerson);
+            pieLegend.appendChild(li);
+          }
+
+          currentAngle = nextAngle;
+        });
+
+        // Inner cutout ring for clean donut-pie legibility
+        const hole = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        hole.setAttribute("cx", String(cx));
+        hole.setAttribute("cy", String(cy));
+        hole.setAttribute("r", "56");
+        hole.setAttribute("fill", "#1c2126");
+        pieSvg.appendChild(hole);
+      }
+
+      renderMonthTabs();
+      renderPieForMonth(threeMonthSlices[activeMonthIdx]);
+    })();
+  </script>
+
+  <!-- Bootstrap 5 Bundle JS -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"
+  ></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
