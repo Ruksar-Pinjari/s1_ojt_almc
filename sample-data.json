@@ -47,56 +47,56 @@
       "employeeId": "e1",
       "approverId": "m1",
       "type": "annual",
-      "startDate": "2026-11-10",
-      "endDate": "2026-11-12",
+      "startDate": "2026-12-10",
+      "endDate": "2026-12-12",
       "days": 3,
       "reason": "Family event",
       "status": "approved",
-      "decidedAt": "2026-10-20T10:00:00+05:30",
+      "decidedAt": "2026-11-20T10:00:00+05:30",
       "decisionComment": null,
-      "createdAt": "2026-10-18T09:00:00+05:30"
+      "createdAt": "2026-11-18T09:00:00+05:30"
     },
     {
       "id": "r2",
       "employeeId": "e1",
       "approverId": "m1",
       "type": "sick",
-      "startDate": "2026-11-24",
-      "endDate": "2026-11-24",
+      "startDate": "2026-12-24",
+      "endDate": "2026-12-24",
       "days": 1,
       "reason": "Medical appointment",
       "status": "pending",
       "decidedAt": null,
       "decisionComment": null,
-      "createdAt": "2026-11-15T11:30:00+05:30"
+      "createdAt": "2026-12-15T11:30:00+05:30"
     },
     {
       "id": "r3",
       "employeeId": "e2",
       "approverId": "m1",
       "type": "annual",
-      "startDate": "2026-11-18",
-      "endDate": "2026-11-20",
+      "startDate": "2026-12-18",
+      "endDate": "2026-12-20",
       "days": 3,
       "reason": "Personal travel",
       "status": "approved",
       "decidedAt": "2026-11-02T14:15:00+05:30",
       "decisionComment": "Approved",
-      "createdAt": "2026-11-01T10:00:00+05:30"
+      "createdAt": "2026-12-01T10:00:00+05:30"
     },
     {
       "id": "r4",
       "employeeId": "m1",
       "approverId": "h1",
       "type": "casual",
-      "startDate": "2026-11-23",
-      "endDate": "2026-11-24",
+      "startDate": "2026-12-23",
+      "endDate": "2026-12-24",
       "days": 2,
       "reason": "Personal work",
       "status": "pending",
       "decidedAt": null,
       "decisionComment": null,
-      "createdAt": "2026-11-10T08:45:00+05:30"
+      "createdAt": "2026-12-10T08:45:00+05:30"
     },
     {
       "id": "r5",
@@ -117,14 +117,14 @@
       "employeeId": "m2",
       "approverId": "h1",
       "type": "annual",
-      "startDate": "2026-11-27",
-      "endDate": "2026-11-27",
+      "startDate": "2026-12-27",
+      "endDate": "2026-12-27",
       "days": 1,
       "reason": "Family function",
       "status": "approved",
-      "decidedAt": "2026-11-14T12:00:00+05:30",
+      "decidedAt": "2026-12-14T12:00:00+05:30",
       "decisionComment": "Covered by team lead",
-      "createdAt": "2026-11-13T10:10:00+05:30"
+      "createdAt": "2026-12-13T10:10:00+05:30"
     },
     {
       "id": "r7",
@@ -170,17 +170,17 @@
     }
   ],
   "holidays": [
-    { "date": "2026-11-12", "title": "Office Closed — Regional Holiday", "type": "holiday" },
-    { "date": "2026-11-25", "title": "Office Closed — Public Holiday", "type": "holiday" }
+    { "date": "2026-12-12", "title": "Office Closed — Regional Holiday", "type": "holiday" },
+    { "date": "2026-12-25", "title": "Office Closed — Public Holiday", "type": "holiday" }
   ],
   "celebrations": [
-    { "date": "2026-11-06", "title": "Team Milestone Celebration", "type": "celebration" },
-    { "date": "2026-11-19", "title": "Annual Culture Day", "type": "celebration" }
+    { "date": "2026-12-06", "title": "Team Milestone Celebration", "type": "celebration" },
+    { "date": "2026-12-19", "title": "Annual Culture Day", "type": "celebration" }
   ],
   "events": [
-    { "date": "2026-11-09", "title": "Sprint Kickoff & Planning", "type": "event" },
-    { "date": "2026-11-18", "title": "Architecture Sync & Demo", "type": "event" },
-    { "date": "2026-11-27", "title": "Monthly Retro & Townhall", "type": "event" }
+    { "date": "2026-12-09", "title": "Sprint Kickoff & Planning", "type": "event" },
+    { "date": "2026-12-18", "title": "Architecture Sync & Demo", "type": "event" },
+    { "date": "2026-12-27", "title": "Monthly Retro & Townhall", "type": "event" }
   ],
   "quotes": [
     {
