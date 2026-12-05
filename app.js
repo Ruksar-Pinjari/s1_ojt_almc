@@ -38,27 +38,131 @@ function parseLocalDate(isoStr) {
   return dt;
 }
 
+const ONBOARDED_SESSION_KEY = "leave_console_onboarded_v1";
+
+function initWelcomeGate(onCompleteCallback) {
+  const gateOverlay = document.getElementById("welcomeGateOverlay");
+  const consoleWrapper = document.getElementById("consoleMainWrapper");
+  const briefStep = document.getElementById("welcomeBriefStep");
+  const selectStep = document.getElementById("welcomeSelectStep");
+  const getStartedBtn = document.getElementById("welcomeGetStartedBtn");
+  const gateTeamSelect = document.getElementById("gateTeamSelect");
+  const gateMemberSelect = document.getElementById("gateMemberSelect");
+  const confirmBtn = document.getElementById("confirmGateSelectionBtn");
+
+  if (!gateOverlay || !consoleWrapper) return;
+
+  const alreadyOnboarded = sessionStorage.getItem(ONBOARDED_SESSION_KEY) === "true";
+  if (alreadyOnboarded) {
+    gateOverlay.hidden = true;
+    consoleWrapper.hidden = false;
+    return;
+  }
+
+  // First visit: show only the welcome gate, hide the console until selection finishes
+  gateOverlay.hidden = false;
+  consoleWrapper.hidden = true;
+  if (briefStep) briefStep.hidden = false;
+  if (selectStep) selectStep.hidden = true;
+
+  const teams = service.getTeams();
+  const hrUsers = service.getHrUsers();
+
+  function populateGateTeams() {
+    if (!gateTeamSelect) return;
+    const teamOpts = teams
+      .map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`)
+      .join("");
+    const hrOpt = hrUsers.length > 0 ? `<option value="hr-dept">HR</option>` : "";
+    gateTeamSelect.innerHTML = `${teamOpts}${hrOpt}`;
+  }
+
+  function populateGateMembers(teamId) {
+    if (!gateMemberSelect) return;
+    if (teamId === "hr-dept") {
+      const hrUser = hrUsers[0];
+      gateMemberSelect.innerHTML = hrUser
+        ? `<option value="${escapeHtml(hrUser.id)}" selected>${escapeHtml(hrUser.name)} (HR)</option>`
+        : "";
+      gateMemberSelect.disabled = true;
+      return;
+    }
+
+    gateMemberSelect.disabled = false;
+    const members = service.getUsersByTeam(teamId);
+    gateMemberSelect.innerHTML = members
+      .map(
+        (m) =>
+          `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (${escapeHtml(String(m.role || "employee").toUpperCase())})</option>`
+      )
+      .join("");
+  }
+
+  populateGateTeams();
+  if (gateTeamSelect?.value) {
+    populateGateMembers(gateTeamSelect.value);
+  }
+
+  getStartedBtn?.addEventListener("click", () => {
+    if (briefStep) briefStep.hidden = true;
+    if (selectStep) selectStep.hidden = false;
+    gateTeamSelect?.focus();
+  });
+
+  gateTeamSelect?.addEventListener("change", () => {
+    populateGateMembers(gateTeamSelect.value);
+  });
+
+  confirmBtn?.addEventListener("click", () => {
+    const chosenTeamId = gateTeamSelect?.value || teams[0]?.id || "";
+    const chosenMemberId = gateMemberSelect?.value || "";
+
+    service.setSelection(chosenTeamId, chosenMemberId);
+    sessionStorage.setItem(ONBOARDED_SESSION_KEY, "true");
+
+    // Hide the intro page permanently for this session and reveal your original console
+    gateOverlay.hidden = true;
+    consoleWrapper.hidden = false;
+
+    if (typeof onCompleteCallback === "function") {
+      onCompleteCallback();
+    }
+  });
+  const backToBriefBtn = document.getElementById("backToWelcomeBriefBtn");
+
+  getStartedBtn?.addEventListener("click", () => {
+    if (briefStep) briefStep.hidden = true;
+    if (selectStep) selectStep.hidden = false;
+    gateTeamSelect?.focus();
+  });
+
+  backToBriefBtn?.addEventListener("click", () => {
+    if (selectStep) selectStep.hidden = true;
+    if (briefStep) briefStep.hidden = false;
+    getStartedBtn?.focus();
+  });
+}
+
 /* =========================================================================
    PAGE 1: index.html
    ========================================================================= */
 function initHomePage() {
   const teamSelect = document.getElementById("teamSelect");
+  const chooseTeamBtn = document.getElementById("chooseTeamBtn");
   const memberSelect = document.getElementById("memberSelect");
-  const activeSelectionPill = document.getElementById("activeSelectionPill");
+  const selectedProfileLabel = document.getElementById("selectedProfileLabel");
+  const selectionStatusMessage = document.getElementById("selectionStatusMessage");
   const quoteTextEl = document.getElementById("dailyQuoteText");
   const quoteAuthorEl = document.getElementById("dailyQuoteAuthor");
+  const quoteTagEl = document.getElementById("dailyQuoteTag");
   const nextQuoteBtn = document.getElementById("nextQuoteBtn");
-  const hierarchyBody = document.getElementById("hierarchyTableBody");
-  const calendarDefaultBtn = document.getElementById("goToCalendarDefaultBtn");
 
-  if (!teamSelect && !memberSelect && !quoteTextEl && !hierarchyBody && !calendarDefaultBtn) {
+  if (!teamSelect && !memberSelect && !quoteTextEl) {
     return;
   }
 
   const teams = service.getTeams();
   const hrUsers = service.getHrUsers();
-  const activeTeam = service.getActiveTeam();
-  const activeUser = service.getActiveUser();
 
   function renderTeamOptions(selectedTeamId) {
     if (!teamSelect) return;
@@ -77,24 +181,30 @@ function initHomePage() {
     teamSelect.innerHTML = `${teamOptionsHtml}${hrOptionHtml}`;
   }
 
-  function updateSelectionPill() {
-    if (!activeSelectionPill) return;
+  function updateSelectionSummary(note = "") {
     const u = service.getActiveUser();
     const t = service.getActiveTeam();
-    activeSelectionPill.textContent = `${t?.name || ""} · ${u?.name || ""} (${String(u?.role || "").toUpperCase()})`;
+    if (selectedProfileLabel) {
+      selectedProfileLabel.textContent = u
+        ? `${t?.name || u.teamName || ""} · ${u.name} (${String(u.role || "").toUpperCase()})`
+        : "Not selected yet";
+    }
+    if (selectionStatusMessage && note) {
+      selectionStatusMessage.textContent = note;
+    }
   }
 
-  function populateMembersForTeam(teamId, preferredUserId) {
+  function populateMembersForTeam(teamId, preferredUserId, note = "") {
     if (!memberSelect) return;
 
     if (teamId === "hr-dept") {
-      const hrUser = hrUsers[0] || activeUser;
+      const hrUser = hrUsers[0] || service.getActiveUser();
       memberSelect.innerHTML = hrUser
         ? `<option value="${escapeHtml(hrUser.id)}" selected>${escapeHtml(hrUser.name)} (${escapeHtml(String(hrUser.role || "hr").toUpperCase())})</option>`
         : "";
       memberSelect.disabled = true;
       service.setSelection("hr-dept", hrUser?.id);
-      updateSelectionPill();
+      updateSelectionSummary(note);
       return;
     }
 
@@ -112,30 +222,36 @@ function initHomePage() {
       .join("");
 
     service.setSelection(teamId, chosenId);
-    updateSelectionPill();
+    updateSelectionSummary(note);
   }
 
-  const initialTeamId =
-    String(activeUser?.role || "").toLowerCase() === "hr" && service.state?.selectedTeamId === "hr-dept"
-      ? "hr-dept"
-      : activeTeam?.id || teams[0]?.id || "";
+  function syncHomeWithActiveService() {
+    const activeTeam = service.getActiveTeam();
+    const activeUser = service.getActiveUser();
+    const initialTeamId =
+      String(activeUser?.role || "").toLowerCase() === "hr" && service.state?.selectedTeamId === "hr-dept"
+        ? "hr-dept"
+        : activeTeam?.id || teams[0]?.id || "";
 
-  renderTeamOptions(initialTeamId);
-  populateMembersForTeam(initialTeamId, activeUser?.id);
+    renderTeamOptions(initialTeamId);
+    populateMembersForTeam(initialTeamId, activeUser?.id);
+  }
+
+  syncHomeWithActiveService();
 
   teamSelect?.addEventListener("change", () => {
-    populateMembersForTeam(teamSelect.value, null);
+    populateMembersForTeam(teamSelect.value, null, "Team updated.");
+  });
+
+  chooseTeamBtn?.addEventListener("click", () => {
+    if (!teamSelect?.value) return;
+    populateMembersForTeam(teamSelect.value, null, "Team selected.");
+    memberSelect?.focus();
   });
 
   memberSelect?.addEventListener("change", () => {
-    service.setSelection(teamSelect?.value || activeTeam?.id, memberSelect.value);
-    updateSelectionPill();
-  });
-
-  calendarDefaultBtn?.addEventListener("click", (e) => {
-    e.preventDefault();
-    service.ensureDefaultCredentials();
-    window.location.href = calendarDefaultBtn.getAttribute("href") || "calendar.html";
+    service.setSelection(teamSelect?.value || service.getActiveTeam()?.id, memberSelect.value);
+    updateSelectionSummary("Active member updated.");
   });
 
   function renderQuote() {
@@ -143,6 +259,7 @@ function initHomePage() {
     if (!q) return;
     if (quoteTextEl) quoteTextEl.textContent = `“${q.text}”`;
     if (quoteAuthorEl) quoteAuthorEl.textContent = q.author ? `— ${q.author}` : "";
+    if (quoteTagEl && q.tag) quoteTagEl.textContent = q.tag;
   }
 
   renderQuote();
@@ -152,37 +269,8 @@ function initHomePage() {
     renderQuote();
   });
 
-  if (hierarchyBody) {
-    const allUsers = service.getAllUsers();
-    hierarchyBody.innerHTML = allUsers
-      .map((u) => {
-        const roleLower = String(u.role || "employee").toLowerCase();
-        const badgeClass =
-          roleLower === "hr"
-            ? "rank-hr"
-            : roleLower === "manager"
-            ? "rank-manager"
-            : "rank-employee";
-        const authorityText =
-          roleLower === "hr"
-            ? "Reviews & updates manager leaves; manages central calendar"
-            : roleLower === "manager"
-            ? "Reviews & updates team employee leaves; reports to HR"
-            : "Submits leave requests & tracks personal quota";
-
-        return `
-          <tr>
-            <td class="fw-semibold">${escapeHtml(u.name)}</td>
-            <td>${escapeHtml(u.teamName || "")}</td>
-            <td><span class="rank-pill ${badgeClass}">${escapeHtml(roleLower.toUpperCase())}</span></td>
-            <td class="small" style="color: var(--text-secondary);">${escapeHtml(authorityText)}</td>
-          </tr>
-        `;
-      })
-      .join("");
-  }
+  return { syncHomeWithActiveService };
 }
-
 /* =========================================================================
    PAGE 2: dashboard.html
    ========================================================================= */
@@ -1166,6 +1254,7 @@ function initCalendarPage() {
   });
 
   resetDemoBtn?.addEventListener("click", async () => {
+    sessionStorage.removeItem(ONBOARDED_SESSION_KEY);
     await service.resetDemo();
     window.location.href = "index.html";
   });
@@ -1173,7 +1262,10 @@ function initCalendarPage() {
 
 document.addEventListener("DOMContentLoaded", async () => {
   await service.init();
-  initHomePage();
+  const homeApi = initHomePage();
+  initWelcomeGate(() => {
+    homeApi?.syncHomeWithActiveService();
+  });
   initDashboardPage();
   initCalendarPage();
 });
