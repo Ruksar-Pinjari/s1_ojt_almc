@@ -25,127 +25,211 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Top Level Header -->
-  <header class="console-topbar py-3">
-    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
-      <div class="brand-badge">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <div>
-          <h1 class="h4 mb-0 font-display fw-semibold">Angular Leave Management Console</h1>
-        </div>
-      </div>
+  <!-- =======================================================================
+       FIRST-TIME ENTRY GATE (Brief + Problem Statement -> Get Started -> Picker)
+       ======================================================================= -->
+  <div id="welcomeGateOverlay" class="welcome-gate-screen" hidden>
+    <div class="container py-5">
+      <div class="row justify-content-center">
+        <div class="col-12 col-lg-9 col-xl-8">
+          <div class="soothing-panel p-4 p-md-5 welcome-gate-card">
+            <!-- Step 1: Project Brief & Problem Statement (ONLY "Get Started" button) -->
+            <div id="welcomeBriefStep">
+              <div class="d-inline-flex align-items-center gap-2 mb-3">
+                <span class="brand-dot" aria-hidden="true"></span>
+                <span class="section-eyebrow mb-0">Enterprise Frontend Application · Project Brief</span>
+              </div>
 
-      <div>
-        <a href="calendar.html" id="goToCalendarDefaultBtn"class="btn btn-dashboard">Calendar</a>
-        
-        <a href="dashboard.html" id="myDashboardBtn" class="btn btn-dashboard text-decoration-none">
-          My Dashboard
-        </a>
-      </div>
-    </div>
-  </header>
+              <h1 class="display-5 font-display fw-semibold mb-4" style="color: var(--text-primary); line-height: 1.18;">
+                Angular Leave Management Console
+              </h1>
 
-  <main class="container py-4 py-md-5">
-    <!-- Middle Level: Team Selection & Member Selection -->
-    <section aria-labelledby="selectionHeading" class="mb-5">
-      <div class="soothing-panel p-4 p-md-5">
-        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-          <div>
-            <h2 id="selectionHeading" class="h3 mb-1 font-display">Team & Member Selection</h2>
-          </div>
-          <div id="activeSessionSummary" class="active-selection-pill">
-            <span>Active Profile:</span>
-            <strong id="selectedProfileLabel">Not selected yet</strong>
-          </div>
-        </div>
+              <div class="welcome-problem-box p-4 mb-4">
+                <div class="section-eyebrow mb-2" style="color: var(--accent-warm);">The Problem We Solve</div>
+                <p class="font-display fs-5 mb-3" style="color: var(--text-primary); line-height: 1.55;">
+                  “Today, leave is still requested over scattered email threads and chat messages while balances are tracked by hand in spreadsheets that quickly go stale.”
+                </p>
+                <p class="mb-0" style="color: var(--text-secondary);">
+                  Without a unified console, employees lose sight of their remaining days, approvals get buried in inboxes, managers risk approving more leave than a balance allows, and teams lack a clear view of who is away. This console replaces manual guesswork with live quota tracking, two-click approvals, and instant team visibility.
+                </p>
+              </div>
 
-        <div class="row g-4 align-items-end">
-          <!-- Team Selection -->
-          <div class="col-12 col-md-6">
-            <label for="teamSelect" class="form-label fw-semibold">Select Team</label>
-            <div class="d-flex gap-2">
-              <select id="teamSelect" class="form-select soothing-select" aria-label="Select Team">
-                <option value="" selected disabled>Choose a team or HR...</option>
-              </select>
-              <button type="button" id="chooseTeamBtn" class="btn btn-soothing-action text-nowrap">
-                Choose Team
+              <div class="pt-2">
+                <button type="button" id="welcomeGetStartedBtn" class="btn btn-dashboard btn-lg px-4 py-2">
+                  Get Started
+                </button>
+              </div>
+            </div>
+
+            <!-- Step 2: Team & Member Selection (Shown after clicking "Get Started") -->
+            <div id="welcomeSelectStep" hidden>
+              <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+                <div>
+                  <div class="section-eyebrow mb-2">Workspace Setup</div>
+                  <h2 class="h3 font-display fw-semibold mb-0">Select Your Team &amp; Profile</h2>
+                </div>
+                <button
+                  type="button"
+                  id="backToWelcomeBriefBtn"
+                  class="btn-close-modal"
+                  aria-label="Back to project brief"
+                  title="Back to project brief"
+                >
+                  ×
+                </button>
+              </div>
+
+              <p class="small mb-4" style="color: var(--text-secondary);">
+                Choose your team and member identity to load your personalized leave console and dashboard.
+              </p>
+
+              <div class="row g-3 mb-4">
+                <div class="col-12 col-md-6">
+                  <label for="gateTeamSelect" class="form-label fw-semibold">Team</label>
+                  <select id="gateTeamSelect" class="form-select soothing-select" aria-label="Choose Team"></select>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label for="gateMemberSelect" class="form-label fw-semibold">Team Member</label>
+                  <select id="gateMemberSelect" class="form-select soothing-select" aria-label="Choose Team Member"></select>
+                </div>
+              </div>
+
+              <button type="button" id="confirmGateSelectionBtn" class="btn btn-dashboard px-4 py-2">
+                Enter Console
               </button>
             </div>
           </div>
-
-          <!-- Member Selection -->
-          <div class="col-12 col-md-6">
-            <label for="memberSelect" class="form-label fw-semibold">Select Member</label>
-            <select id="memberSelect" class="form-select soothing-select" aria-label="Select Member">
-              <option value="" selected disabled>Select a team first...</option>
-            </select>
-          </div>
         </div>
-
-        <div id="selectionStatusMessage" class="small mt-3" style="color: var(--accent-sage);" role="status" aria-live="polite"></div>
       </div>
-    </section>
+    </div>
+  </div>
 
-    <!-- Bottom Level: Quote of the Day & Authority Hierarchy Table -->
-    <section aria-label="Daily Inspiration and Approval Hierarchy" class="row g-4">
-      <!-- Quote of the Day -->
-      <div class="col-12 col-lg-5">
-        <div class="quote-card p-4 h-100 d-flex flex-column justify-content-between">
+  <!-- =======================================================================
+       YOUR ORIGINAL CONSOLE (Unchanged)
+       ======================================================================= -->
+  <div id="consoleMainWrapper">
+    <!-- Top Level Header -->
+    <header class="console-topbar py-3">
+      <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="brand-badge">
+          <span class="brand-dot" aria-hidden="true"></span>
           <div>
-            <div class="section-eyebrow mb-2">Quote of the Day</div>
-            <blockquote class="quote-text mb-3" id="dailyQuoteText">
-              “Rest is not idleness, and to lie sometimes on the grass under trees on a summer’s day is by no means a waste of time.”
-            </blockquote>
-          </div>
-          <div class="d-flex justify-content-between align-items-center pt-2 border-top" style="border-color: var(--border-subtle) !important;">
-            <span class="quote-author" id="dailyQuoteAuthor">— John Lubbock</span>
-            <span class="small" style="color: var(--text-secondary);" id="dailyQuoteTag">Daily Reflection</span>
+            <h1 class="h4 mb-0 font-display fw-semibold">Angular Leave Management Console</h1>
           </div>
         </div>
-      </div>
 
-      <!-- Authority Hierarchy Table -->
-      <div class="col-12 col-lg-7">
-        <div class="soothing-panel p-4 h-100">
-          <div class="section-eyebrow mb-1">Governance & Approvals</div>
-          <h2 class="h5 mb-3 font-display">Authority Hierarchy</h2>
-
-          <div class="table-responsive">
-            <table class="table table-hover hierarchy-table">
-              <thead>
-                <tr>
-                  <th scope="col">Authority Level</th>
-                  <th scope="col">Role</th>
-                  <th scope="col">Can Approve Requests From</th>
-                  <th scope="col">Scope</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><span class="rank-pill rank-hr">1 · Highest</span></td>
-                  <td class="fw-semibold">HR</td>
-                  <td>Managers & organization-wide leave oversight</td>
-                  <td class="small" style="color: var(--text-secondary);">All teams & leadership approvals</td>
-                </tr>
-                <tr>
-                  <td><span class="rank-pill rank-manager">2 · Middle</span></td>
-                  <td class="fw-semibold">Manager</td>
-                  <td>Team members within their own assigned team</td>
-                  <td class="small" style="color: var(--text-secondary);">Assigned team roster & requests</td>
-                </tr>
-                <tr>
-                  <td><span class="rank-pill rank-employee">3 · Standard</span></td>
-                  <td class="fw-semibold">Employee</td>
-                  <td>None (submits own leave requests for approval)</td>
-                  <td class="small" style="color: var(--text-secondary);">Personal balance & own requests</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+        <div>
+          <a href="calendar.html" id="goToCalendarDefaultBtn" class="btn btn-dashboard">Calendar</a>
+          <a href="dashboard.html" id="myDashboardBtn" class="btn btn-dashboard text-decoration-none">
+            My Dashboard
+          </a>
         </div>
       </div>
-    </section>
-  </main>
+    </header>
+
+    <main class="container py-4 py-md-5">
+      <!-- Middle Level: Team Selection & Member Selection -->
+      <section aria-labelledby="selectionHeading" class="mb-5">
+        <div class="soothing-panel p-4 p-md-5">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <div>
+              <h2 id="selectionHeading" class="h3 mb-1 font-display">Team &amp; Member Selection</h2>
+            </div>
+            <div id="activeSessionSummary" class="active-selection-pill">
+              <span>Active Profile:</span>
+              <strong id="selectedProfileLabel">Not selected yet</strong>
+            </div>
+          </div>
+
+          <div class="row g-4 align-items-end">
+            <!-- Team Selection -->
+            <div class="col-12 col-md-6">
+              <label for="teamSelect" class="form-label fw-semibold">Select Team</label>
+              <div class="d-flex gap-2">
+                <select id="teamSelect" class="form-select soothing-select" aria-label="Select Team">
+                  <option value="" selected disabled>Choose a team or HR...</option>
+                </select>
+                <button type="button" id="chooseTeamBtn" class="btn btn-soothing-action text-nowrap">
+                  Choose Team
+                </button>
+              </div>
+            </div>
+
+            <!-- Member Selection -->
+            <div class="col-12 col-md-6">
+              <label for="memberSelect" class="form-label fw-semibold">Select Member</label>
+              <select id="memberSelect" class="form-select soothing-select" aria-label="Select Member">
+                <option value="" selected disabled>Select a team first...</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="selectionStatusMessage" class="small mt-3" style="color: var(--accent-sage);" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- Bottom Level: Quote of the Day & Authority Hierarchy Table -->
+      <section aria-label="Daily Inspiration and Approval Hierarchy" class="row g-4">
+        <!-- Quote of the Day -->
+        <div class="col-12 col-lg-5">
+          <div class="quote-card p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="section-eyebrow mb-2">Quote of the Day</div>
+              <blockquote class="quote-text mb-3" id="dailyQuoteText">
+                “Rest is not idleness, and to lie sometimes on the grass under trees on a summer’s day is by no means a waste of time.”
+              </blockquote>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top" style="border-color: var(--border-subtle) !important;">
+              <span class="quote-author" id="dailyQuoteAuthor">— John Lubbock</span>
+              <span class="small" style="color: var(--text-secondary);" id="dailyQuoteTag">Daily Reflection</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Authority Hierarchy Table -->
+        <div class="col-12 col-lg-7">
+          <div class="soothing-panel p-4 h-100">
+            <div class="section-eyebrow mb-1">Governance &amp; Approvals</div>
+            <h2 class="h5 mb-3 font-display">Authority Hierarchy</h2>
+
+            <div class="table-responsive">
+              <table class="table table-hover hierarchy-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Authority Level</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Can Approve Requests From</th>
+                    <th scope="col">Scope</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="rank-pill rank-hr">1 · Highest</span></td>
+                    <td class="fw-semibold">HR</td>
+                    <td>Managers &amp; organization-wide leave oversight</td>
+                    <td class="small" style="color: var(--text-secondary);">All teams &amp; leadership approvals</td>
+                  </tr>
+                  <tr>
+                    <td><span class="rank-pill rank-manager">2 · Middle</span></td>
+                    <td class="fw-semibold">Manager</td>
+                    <td>Team members within their own assigned team</td>
+                    <td class="small" style="color: var(--text-secondary);">Assigned team roster &amp; requests</td>
+                  </tr>
+                  <tr>
+                    <td><span class="rank-pill rank-employee">3 · Standard</span></td>
+                    <td class="fw-semibold">Employee</td>
+                    <td>None (submits own leave requests for approval)</td>
+                    <td class="small" style="color: var(--text-secondary);">Personal balance &amp; own requests</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <!-- Bootstrap 5 Bundle JS -->
   <script
